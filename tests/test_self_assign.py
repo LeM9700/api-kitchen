@@ -16,8 +16,6 @@ from app.modules.delivery import service as delivery_service
 from app.modules.delivery.models import (
     Delivery,
     DeliveryEvent,
-    DeliveryFailure,
-    DeliveryRun,
     DriverProfile,
     EstablishmentDispatchSettings,
     RestaurantDeliverySettings,

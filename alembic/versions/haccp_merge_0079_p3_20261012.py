@@ -7,7 +7,6 @@ Create Date: 2026-10-12
 
 from collections.abc import Sequence
 
-from alembic import op
 
 revision: str = "haccp_merge_0079_p3_20261012"
 down_revision: str | tuple[str, str] | None = ("0079", "haccp_p3_20261004")

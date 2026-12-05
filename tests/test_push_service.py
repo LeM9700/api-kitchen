@@ -395,7 +395,7 @@ async def test_send_fcm_success_updates_last_used_and_stringifies_data(monkeypat
     msg = capture["json"]["message"]
     assert msg["token"] == "fcm-token-xyz"
     assert msg["data"] == {"order_id": "7", "urgent": "True"}  # FCM exige des strings
-    assert f"acme-project" in capture["url"]
+    assert "acme-project" in capture["url"]
 
 
 async def test_send_fcm_unregistered_error_deactivates_token(monkeypatch):
