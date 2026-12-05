@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timedelta, timezone
 
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -7,6 +8,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.core.config import settings
 from app.core.database import engine, get_tenant_session
 from app.modules.orders.models import Order
+
+logger = logging.getLogger(__name__)
 
 
 async def aggregate_daily_stats(ctx, tenant_slug: str, date: str | None = None):
@@ -31,21 +34,47 @@ async def aggregate_daily_stats(ctx, tenant_slug: str, date: str | None = None):
         ) or 0
 
     client = AsyncIOMotorClient(settings.mongo_url)
-    collection = client["pizzeria_stats"][f"daily_stats_{tenant_slug}"]
-    await collection.update_one(
-        {"date": day_start.date().isoformat()},
-        {
-            "$set": {
-                "date": day_start.date().isoformat(),
-                "revenue": float(revenue),
-                "order_count": count,
-                "avg_basket": float(revenue) / count if count else 0,
-                "tenant_slug": tenant_slug,
-            }
-        },
-        upsert=True,
-    )
-    client.close()
+    try:
+        collection = client[settings.mongo_db][f"daily_stats_{tenant_slug}"]
+        await collection.update_one(
+            {"date": day_start.date().isoformat()},
+            {
+                "$set": {
+                    "date": day_start.date().isoformat(),
+                    "revenue": float(revenue),
+                    "order_count": count,
+                    "avg_basket": float(revenue) / count if count else 0,
+                    "tenant_slug": tenant_slug,
+                }
+            },
+            upsert=True,
+        )
+    finally:
+        client.close()
+
+
+async def aggregate_daily_stats_all_tenants(ctx) -> dict[str, int]:
+    """Calcule les statistiques de la veille pour tous les tenants.
+
+    Planifié via arq cron à 00:05 UTC, avant ``aggregate_monthly_stats``
+    (00:30 UTC) qui lit les collections ``daily_stats_{slug}`` produites ici.
+    Un tenant en échec est journalisé et n'empêche pas le calcul des autres.
+
+    Args:
+        ctx: Contexte ARQ (injecté automatiquement par le worker).
+
+    Returns:
+        Compteurs ``{"succeeded": n, "failed": m}`` pour le suivi du job.
+    """
+    succeeded = failed = 0
+    for slug in await _get_all_tenant_slugs(engine):
+        try:
+            await aggregate_daily_stats(ctx, slug)
+            succeeded += 1
+        except Exception:
+            failed += 1
+            logger.exception("aggregate_daily_stats failed for tenant %s", slug)
+    return {"succeeded": succeeded, "failed": failed}
 
 
 async def _get_all_tenant_slugs(engine) -> list[str]:
@@ -70,7 +99,7 @@ async def aggregate_monthly_stats(ctx) -> None:
     année + mois, et écrit (upsert) dans ``monthly_stats_{tenant_slug}`` avec
     la moyenne d'ordre pondérée par le nombre de commandes.
 
-    Planifié via arq cron : 1x/jour à minuit UTC.
+    Planifié via arq cron : 1x/jour à 00:30 UTC, après le calcul journalier.
 
     Args:
         ctx: Contexte ARQ (injecté automatiquement par le worker).

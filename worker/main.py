@@ -27,7 +27,7 @@ from worker.tasks.loyalty import expire_loyalty_points
 from worker.tasks.order_expiration import cancel_stale_pending_orders
 from worker.tasks.scheduled_closures import process_scheduled_closures
 from worker.tasks.stats import aggregate_live_stats, aggregate_monthly_stats
-from worker.tasks.stats import aggregate_daily_stats
+from worker.tasks.stats import aggregate_daily_stats, aggregate_daily_stats_all_tenants
 from worker.tasks.stock_alerts import send_stock_alert
 from worker.tasks.stock_snapshot import aggregate_stock_snapshot
 from worker.tasks.sms import send_sms
@@ -60,7 +60,9 @@ class WorkerSettings:
     ]
     # Cron jobs ARQ : les fonctions recoivent uniquement ctx (pas de parametres dynamiques).
     cron_jobs: ClassVar[list] = [
-        cron(aggregate_monthly_stats, hour=0, minute=0),
+        # Ordre important : journalier (veille) d'abord, puis mensuel qui le relit.
+        cron(aggregate_daily_stats_all_tenants, hour=0, minute=5, timeout=600),
+        cron(aggregate_monthly_stats, hour=0, minute=30),
         cron(
             aggregate_live_stats,
             minute={0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55},
