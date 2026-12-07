@@ -12,7 +12,7 @@ from app.core.auth.security import create_access_token
 from app.core.config import settings
 from app.core.database import tenant_schema_name
 from app.main import app
-from app.modules.delivery import geocoding, geometry
+from app.modules.delivery import geocoding
 
 BELGRADE = (44.7866, 20.4489)
 FAR_AWAY = (45.5, 21.5)

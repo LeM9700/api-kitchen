@@ -12,7 +12,6 @@ Couvre :
 
 import asyncio
 
-import pytest
 
 
 async def _register_admin(client, tenant_slug: str) -> tuple[str, str]:

@@ -1,10 +1,36 @@
-# api-pizza
+# api-kitchen
+
+[![CI](https://github.com/LeM9700/api-kitchen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LeM9700/api-kitchen/actions/workflows/ci.yml)
 
 API backend FastAPI (Python 3.12+) pour une plateforme SaaS multi-tenant de gestion de
-pizzerias/restaurants : catalogue produits, commandes, paiements Stripe Connect, stock
-d'ingrédients, livraison, fidélité, promotions et notifications push/temps réel.
+restaurants : catalogue, commandes, paiements Stripe Connect, stock, livraison, fidélité,
+promotions, RH, HACCP et notifications push/temps réel.
 
-Isolation multi-tenant par **schéma PostgreSQL dédié par tenant** (`tenant_{slug}`).
+## Pourquoi ce projet
+
+Ancien manager dans une grande franchise de restauration, j'ai vu de l'intérieur ce que les
+outils de gestion apportent à une chaîne : maîtrise de la masse salariale, du stock et des
+pertes. Les petits restaurants indépendants n'y ont pas accès, et dépendent de plus en plus
+des plateformes de livraison pour leurs commandes. api-kitchen vise à leur donner ces outils
+pour **dégager de la marge** (main-d'œuvre, stock) et **reprendre la main sur leur relation
+client** face aux plateformes.
+
+## Architecture en bref
+
+- Isolation multi-tenant par **schéma PostgreSQL dédié par restaurant** (`tenant_{slug}`)
+- Worker arq séparé pour les jobs et les tâches planifiées, statistiques précalculées dans MongoDB
+- Secrets chiffrés en base, refresh tokens révocables, migrations sans destruction de données
+
+Chaque choix structurant est expliqué dans [`docs/adr/`](docs/adr/README.md) : contexte,
+options envisagées, décision, coût et conditions de remise en question.
+
+## Contribuer
+
+`main` est protégée : toute modification passe par une pull request, et le merge n'est
+possible que si la CI est verte (lint Ruff, puis migrations et tests sur PostgreSQL,
+MongoDB et Redis). L'audit des dépendances tourne dans un job séparé et chaque lundi.
+
+Messages de commit au format [Conventional Commits](https://www.conventionalcommits.org/fr/).
 
 ## Stack
 

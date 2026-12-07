@@ -13,7 +13,6 @@ from app.modules.delivery.models import (
     Delivery,
     DriverLastLocation,
     DriverLocationPoint,
-    DriverProfile,
 )
 from app.modules.orders.models import Order
 
