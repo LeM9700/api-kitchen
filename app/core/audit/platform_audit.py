@@ -19,8 +19,6 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.super_admin.models import PlatformAuditLog
-
 # [SECURITE] Redaction defensive : ces cles ne doivent JAMAIS apparaitre dans
 # metadata, meme si un appelant les y place par erreur. Ne remplace pas la
 # discipline des appelants (ne jamais construire metadata a partir d'un
@@ -59,6 +57,7 @@ def _redact(value: Any) -> Any:
 async def record_platform_audit_event(
     session: AsyncSession,
     *,
+    audit_log_model: type[Any],
     event_type: str,
     actor_super_admin_id: int | None,
     actor_email: str | None,
@@ -76,6 +75,9 @@ async def record_platform_audit_event(
     Args:
         session: Session SQLAlchemy async, dans la MEME transaction que
             l'action auditee (public.platform_audit_logs).
+        audit_log_model: Classe du modele ORM d'audit plateforme a instancier
+            (``PlatformAuditLog``), injectee par l'appelant pour que app.core
+            ne depende pas de app.modules au niveau import.
         event_type: Identifiant court de l'evenement (ex. "login_success",
             "mfa_failed", "impersonation_started", "session_revoked").
         actor_super_admin_id: ID du super-admin a l'origine de l'action, ou
@@ -96,7 +98,7 @@ async def record_platform_audit_event(
             c'est le comportement voulu (fail-closed).
     """
     session.add(
-        PlatformAuditLog(
+        audit_log_model(
             event_type=event_type,
             actor_super_admin_id=actor_super_admin_id,
             actor_email=actor_email,

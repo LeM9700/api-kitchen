@@ -23,6 +23,7 @@ from app.modules.admin.tenants.schemas import (
     TenantResponse,
     TenantSuspendRequest,
 )
+from app.modules.super_admin.models import PlatformAuditLog
 
 router = APIRouter()
 
@@ -110,6 +111,7 @@ async def create_tenant(
     async def _audit_tenant_created(session, provisioned) -> None:
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="tenant_created",
             actor_super_admin_id=current_user["id"],
             actor_email=current_user["email"],
@@ -225,6 +227,7 @@ async def suspend_tenant(
         # si l'audit echoue, le rollback implicite annule aussi la suspension.
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="tenant_suspended",
             actor_super_admin_id=current_user["id"],
             actor_email=current_user["email"],
@@ -309,6 +312,7 @@ async def unsuspend_tenant(
         # [SECURITE] FAIL-CLOSED : meme transaction que l'UPDATE ci-dessus.
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="tenant_unsuspended",
             actor_super_admin_id=current_user["id"],
             actor_email=current_user["email"],
