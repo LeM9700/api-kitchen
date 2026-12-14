@@ -26,7 +26,6 @@ from app.core.services.crypto import (
     decrypt_tenant_mfa_secret,
     encrypt_tenant_mfa_secret,
 )
-from app.core.tenancy.provisioning import provision_tenant
 from app.modules.auth.models import RefreshToken, User
 
 
@@ -55,6 +54,11 @@ async def register(body, arq_pool=None) -> tuple[User, str, str, int]:
         AppError: TENANT_EXISTS (409) si le slug est deja pris.
         AppError: TENANT_SCHEMA_COLLISION (409) si un schema du meme nom existe deja.
     """
+    # Import local : casse le cycle d'import au chargement
+    # tenant_models -> loyalty -> customer.service -> auth.service
+    # -> tenancy.provisioning -> tenant_models.
+    from app.core.tenancy.provisioning import provision_tenant
+
     verification_token = str(uuid.uuid4())
     verification_expires_at = datetime.now(timezone.utc) + timedelta(hours=24)
 
