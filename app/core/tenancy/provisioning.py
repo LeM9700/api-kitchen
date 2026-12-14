@@ -30,7 +30,6 @@ from app.core.database import Base, engine, tenant_schema_name
 from app.core.database import tenant_models  # noqa: F401 -- peuple Base.metadata (tables tenant)
 from app.core.http.errors import AppError
 from app.core.tenancy.tenant import create_tenant_schema_on
-from app.modules.auth.models import User
 
 
 @dataclass(frozen=True)
@@ -164,6 +163,9 @@ async def provision_tenant(
         AppError: TENANT_SCHEMA_COLLISION (409) si un schema du meme nom
             existe deja (voir app/core/tenancy/tenant.py).
     """
+    # Import local : evite que app.core depende de app.modules au chargement.
+    from app.modules.auth.models import User
+
     async with engine.begin() as conn:
         existing = await conn.scalar(
             text("SELECT id FROM public.tenants WHERE slug = :slug"),

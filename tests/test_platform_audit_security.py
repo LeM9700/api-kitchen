@@ -53,6 +53,7 @@ async def test_record_platform_audit_event_persists_redacted_metadata(unique_slu
 
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="login_success",
             actor_super_admin_id=admin.id,
             actor_email=admin.email,

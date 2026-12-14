@@ -38,7 +38,12 @@ from app.core.services.crypto import (
     decrypt_super_admin_mfa_secret,
     encrypt_super_admin_mfa_secret,
 )
-from app.modules.super_admin.models import SuperAdmin, SuperAdminRecoveryCode, SuperAdminSession
+from app.modules.super_admin.models import (
+    PlatformAuditLog,
+    SuperAdmin,
+    SuperAdminRecoveryCode,
+    SuperAdminSession,
+)
 
 _RECOVERY_CODE_COUNT = 10
 
@@ -118,6 +123,7 @@ async def login(body, ip: str | None, user_agent: str | None) -> dict:
         if not admin or not password_ok:
             await record_platform_audit_event(
                 session,
+                audit_log_model=PlatformAuditLog,
                 event_type="login_failed",
                 actor_super_admin_id=admin.id if admin else None,
                 actor_email=body.email,
@@ -131,6 +137,7 @@ async def login(body, ip: str | None, user_agent: str | None) -> dict:
         if not admin.is_active:
             await record_platform_audit_event(
                 session,
+                audit_log_model=PlatformAuditLog,
                 event_type="login_failed",
                 actor_super_admin_id=admin.id,
                 actor_email=admin.email,
@@ -159,6 +166,7 @@ async def login(body, ip: str | None, user_agent: str | None) -> dict:
             admin.last_login_at = now
             await record_platform_audit_event(
                 session,
+                audit_log_model=PlatformAuditLog,
                 event_type="login_success",
                 actor_super_admin_id=admin.id,
                 actor_email=admin.email,
@@ -179,6 +187,7 @@ async def login(body, ip: str | None, user_agent: str | None) -> dict:
         if not mfa_ok:
             await record_platform_audit_event(
                 session,
+                audit_log_model=PlatformAuditLog,
                 event_type="mfa_failed",
                 actor_super_admin_id=admin.id,
                 actor_email=admin.email,
@@ -221,6 +230,7 @@ async def login(body, ip: str | None, user_agent: str | None) -> dict:
         admin.last_login_at = now
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="login_success",
             actor_super_admin_id=admin.id,
             actor_email=admin.email,
@@ -301,6 +311,7 @@ async def confirm_mfa(admin_id: int, totp_code: str | None) -> dict:
         admin.mfa_enabled = True
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="mfa_enabled",
             actor_super_admin_id=admin.id,
             actor_email=admin.email,
@@ -402,6 +413,7 @@ async def logout(admin_id: int, sid: str | None) -> None:
         admin = await session.get(SuperAdmin, admin_id)
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="session_revoked",
             actor_super_admin_id=admin_id,
             actor_email=admin.email if admin else None,
@@ -434,6 +446,7 @@ async def revoke_all_sessions(admin_id: int) -> None:
         )
         await record_platform_audit_event(
             session,
+            audit_log_model=PlatformAuditLog,
             event_type="session_revoked_all",
             actor_super_admin_id=admin_id,
             actor_email=admin.email,
