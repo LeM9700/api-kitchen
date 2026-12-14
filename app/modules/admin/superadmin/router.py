@@ -25,7 +25,7 @@ from app.core.database import get_public_session, get_tenant_session
 from app.core.http.deps import get_client_ip, get_current_user, require_role
 from app.core.http.errors import AppError
 from app.modules.auth.models import User
-from app.modules.super_admin.models import SuperAdminImpersonationSession
+from app.modules.super_admin.models import PlatformAuditLog, SuperAdminImpersonationSession
 
 router = APIRouter()
 
@@ -111,6 +111,7 @@ async def impersonate(
         # tracee, ou sans enregistrement persistant, ne doit jamais exister.
         await record_platform_audit_event(
             pub,
+            audit_log_model=PlatformAuditLog,
             event_type="impersonation_started",
             actor_super_admin_id=current_user["id"],
             actor_email=current_user["email"],
@@ -165,6 +166,7 @@ async def end_impersonation(
         if result.rowcount > 0:
             await record_platform_audit_event(
                 pub,
+                audit_log_model=PlatformAuditLog,
                 event_type="impersonation_ended",
                 actor_super_admin_id=current_user.get("impersonated_by_super_admin_id"),
                 actor_email=current_user.get("impersonated_by_email"),
@@ -237,6 +239,7 @@ async def impersonation_log(
 
         await record_platform_audit_event(
             pub,
+            audit_log_model=PlatformAuditLog,
             event_type="cross_tenant_view",
             actor_super_admin_id=current_user["id"],
             actor_email=current_user["email"],
@@ -326,6 +329,7 @@ async def cross_tenant_users(
     async with get_public_session() as pub:
         await record_platform_audit_event(
             pub,
+            audit_log_model=PlatformAuditLog,
             event_type="cross_tenant_view",
             actor_super_admin_id=current_user["id"],
             actor_email=current_user["email"],
