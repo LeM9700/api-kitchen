@@ -8,6 +8,7 @@ from sqlalchemy import text
 
 from app.core.database import get_public_session, get_tenant_session
 from app.core.http.deps import get_current_user, get_pagination, require_role
+from app.core.http.errors import AppError
 from app.core.http.limiter import limiter
 from app.core.http.schemas import PaginatedResponse, PaginationParams
 from app.modules.promotions import service
@@ -53,7 +54,9 @@ async def _sleep_min_duration(started_at: float) -> None:
 
 @router.get("", response_model=list[PromotionPublicOut])
 async def list_promos(request: Request) -> list[PromotionPublicOut]:
-    slug = request.headers.get("X-Tenant-Slug", "default")
+    slug = request.headers.get("X-Tenant-Slug")
+    if not slug:
+        raise AppError("MISSING_TENANT_SLUG", "X-Tenant-Slug header is required", 400)
     async with get_tenant_session(slug) as session:
         return await service.list_active(session)
 

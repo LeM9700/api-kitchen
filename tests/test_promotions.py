@@ -31,6 +31,13 @@ async def test_validate_invalid_code_requires_auth(client):
     assert response.status_code == 401
 
 
+async def test_list_promos_requires_tenant_header(client):
+    response = await client.get("/api/v1/promotions")
+
+    assert response.status_code == 400
+    assert response.json()["code"] == "MISSING_TENANT_SLUG"
+
+
 async def test_preview_promo_does_not_increment_current_uses():
     from app.modules.promotions import service
     from app.modules.promotions.models import Promotion

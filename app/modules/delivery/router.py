@@ -37,7 +37,22 @@ def _user_or_ip_key(request: Request) -> str:
 
 
 def _tenant_slug_from_header(request: Request) -> str:
-    return request.headers.get("X-Tenant-Slug", "default")
+    """Résout le tenant depuis l'en-tête ``X-Tenant-Slug`` pour les routes publiques.
+
+    Args:
+        request: Requête FastAPI entrante.
+
+    Returns:
+        Le slug du tenant transmis par le client.
+
+    Raises:
+        AppError: 400 ``MISSING_TENANT_SLUG`` si l'en-tête est absent — ne jamais
+            deviner le tenant (MT-1), même via un slug "default" implicite.
+    """
+    slug = request.headers.get("X-Tenant-Slug")
+    if not slug:
+        raise AppError("MISSING_TENANT_SLUG", "X-Tenant-Slug header is required", 400)
+    return slug
 
 
 # --------------------------------------------------------------------------- lecture publique
