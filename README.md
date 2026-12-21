@@ -85,6 +85,9 @@ Voir [docs/local-testing.md](docs/local-testing.md) pour la configuration compl�
 de test, variables d'environnement). Certains tests d'intégration se `skip` automatiquement
 si la base de test n'est pas accessible.
 
+Dernière exécution complète vérifiée le 17/12/2026 : `1323 passed, 1 skipped` (Postgres, Mongo
+et Redis locaux, migrations à jour).
+
 ## Test de charge
 
 Un script [k6](https://k6.io/) basique couvre les 3 endpoints les plus critiques (catalogue,
