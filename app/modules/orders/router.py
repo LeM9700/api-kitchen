@@ -13,6 +13,7 @@ from app.core.http.deps import (
     get_pagination,
     require_permission,
     require_role,
+    require_tenant_slug,
 )
 from app.core.http.errors import AppError
 from app.core.http.limiter import limiter
@@ -51,12 +52,13 @@ async def create_order(
     body: OrderCreate,
     current_user: dict | None = Depends(get_optional_user),
     idempotency_key: str | None = Header(None, alias="Idempotency-Key"),
-    x_tenant_slug: str | None = Header(default=None, alias="x-tenant-slug"),
 ):
     """Crée une commande pour un utilisateur authentifié ou un invité.
 
     Pour les commandes invités (sans JWT) :
-    - L'en-tête ``X-Tenant-Slug`` est requis pour identifier le restaurant.
+    - L'en-tête ``X-Tenant-Slug`` est requis pour identifier le restaurant
+      (résolu via ``require_tenant_slug``, rejette aussi un en-tête ne
+      contenant que des espaces).
     - Le champ ``customer_email`` dans le body est requis pour joindre le client.
     - Les codes promo ne sont pas acceptés pour les invités.
 
@@ -68,12 +70,7 @@ async def create_order(
         user_id: int | None = int(current_user["id"])
     else:
         # Commande invité
-        if not x_tenant_slug:
-            raise AppError(
-                "MISSING_TENANT_SLUG",
-                "L'en-tête X-Tenant-Slug est requis pour les commandes sans compte.",
-                400,
-            )
+        tenant_slug = require_tenant_slug(request)
         if not body.customer_email:
             raise AppError(
                 "CUSTOMER_EMAIL_REQUIRED",
@@ -81,7 +78,6 @@ async def create_order(
                 422,
                 "customer_email",
             )
-        tenant_slug = x_tenant_slug
         user_id = None
 
     async with get_tenant_session(tenant_slug) as session:

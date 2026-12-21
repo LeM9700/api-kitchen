@@ -259,6 +259,21 @@ async def test_guest_order_missing_tenant_slug_returns_400(client):
     assert response.json()["code"] == "MISSING_TENANT_SLUG"
 
 
+async def test_guest_order_whitespace_tenant_slug_returns_400(client):
+    """POST /orders sans JWT, X-Tenant-Slug ne contenant que des espaces -> 400 MISSING_TENANT_SLUG."""
+    response = await client.post(
+        "/api/v1/orders",
+        json={
+            "items": [{"product_id": 1, "quantity": 1}],
+            "customer_email": "guest@test.com",
+            "delivery_address": "1 rue de la Paix",
+        },
+        headers={"X-Tenant-Slug": "   "},
+    )
+    assert response.status_code == 400
+    assert response.json()["code"] == "MISSING_TENANT_SLUG"
+
+
 async def test_guest_order_missing_customer_email_returns_422(client):
     """POST /orders avec X-Tenant-Slug mais sans customer_email -> 422 CUSTOMER_EMAIL_REQUIRED."""
     response = await client.post(
