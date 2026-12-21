@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.core.database import get_tenant_session
-from app.core.http.deps import require_role
+from app.core.http.deps import require_role, require_tenant_slug
 from app.core.http.errors import AppError
 from app.core.http.limiter import limiter
 from app.modules.catalog.deps import require_catalog_writable
@@ -126,10 +126,10 @@ async def list_images(
     Returns:
         Liste de ``MediaImageOut`` ordonnée.
     """
+    slug = require_tenant_slug(request)
     _validate_entity_type(entity_type)
-    tenant_slug = request.headers.get("X-Tenant-Slug", "default")
 
-    async with get_tenant_session(tenant_slug) as session:
+    async with get_tenant_session(slug) as session:
         images = await image_service.list_entity_images(session, entity_type, entity_id)
 
     return [MediaImageOut.model_validate(img) for img in images]

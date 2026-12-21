@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Request
 
 from app.core.database import get_tenant_session
-from app.core.http.deps import get_pagination, require_role
+from app.core.http.deps import get_pagination, require_role, require_tenant_slug
 from app.core.http.limiter import limiter
 from app.core.http.schemas import PaginatedResponse, PaginationParams
 from app.modules.catalog.allergen import allergen_service
@@ -34,7 +34,7 @@ async def list_allergens(request: Request):
 
     Route publique — aucune authentification requise.
     """
-    slug = request.headers.get("X-Tenant-Slug", "default")
+    slug = require_tenant_slug(request)
     async with get_tenant_session(slug) as session:
         return await allergen_service.list_allergen_definitions(session)
 
@@ -116,7 +116,7 @@ async def get_product_allergens(product_id: int, request: Request):
     Args:
         product_id: Clé primaire du produit.
     """
-    slug = request.headers.get("X-Tenant-Slug", "default")
+    slug = require_tenant_slug(request)
     async with get_tenant_session(slug) as session:
         return await allergen_service.get_product_allergen_summary(session, product_id)
 
@@ -225,7 +225,7 @@ async def list_dietary_tags(request: Request):
 
     Route publique — aucune authentification requise.
     """
-    slug = request.headers.get("X-Tenant-Slug", "default")
+    slug = require_tenant_slug(request)
     async with get_tenant_session(slug) as session:
         return await allergen_service.list_dietary_tags(session)
 

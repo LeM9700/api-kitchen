@@ -340,6 +340,38 @@ def get_arq_pool(request: Request) -> ArqRedis:
     return request.app.state.arq_pool
 
 
+def require_tenant_slug(request: Request) -> str:
+    """Résout et valide le tenant depuis l'en-tête ``X-Tenant-Slug``.
+
+    [⚡ PERF] À appeler dans le corps de la route, jamais en ``Depends`` : sinon
+    ``@limiter.limit`` ne compte plus les requêtes rejetées (cf.
+    ``test_public_menu_listing_is_rate_limited``). FastAPI résout les
+    dépendances avant d'appeler le corps de la route décoré par slowapi — une
+    ``AppError`` levée depuis une dépendance court-circuite l'appel, et le
+    décorateur ``@limiter.limit`` (qui compte à l'intérieur du corps) ne
+    s'exécute jamais, laissant ces requêtes hors de toute limitation de débit.
+
+    Fonction centrale pour les routes publiques (sans JWT) qui ont besoin du
+    tenant courant. Ne devine jamais de valeur par défaut (MT-1) : un en-tête
+    absent ou ne contenant que des espaces est rejeté explicitement, plutôt
+    que de retomber silencieusement sur un tenant implicite.
+
+    Args:
+        request: Requête FastAPI courante.
+
+    Returns:
+        Le slug du tenant, débarrassé des espaces de bord.
+
+    Raises:
+        AppError: MISSING_TENANT_SLUG (400) si l'en-tête est absent, vide, ou
+            ne contient que des espaces.
+    """
+    slug = (request.headers.get("X-Tenant-Slug") or "").strip()
+    if not slug:
+        raise AppError("MISSING_TENANT_SLUG", "X-Tenant-Slug header is required", 400)
+    return slug
+
+
 def get_client_ip(request: Request) -> str | None:
     """Retourne l'IP réelle du client depuis ``request.client.host``.
 

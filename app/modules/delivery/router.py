@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from slowapi.util import get_remote_address
 
 from app.core.database import get_tenant_session
-from app.core.http.deps import get_current_user, require_role
+from app.core.http.deps import get_current_user, require_role, require_tenant_slug
 from app.core.http.errors import AppError
 from app.core.http.limiter import limiter
 from app.modules.delivery import geocoding, service
@@ -36,18 +36,18 @@ def _user_or_ip_key(request: Request) -> str:
     return f"ip:{get_remote_address(request)}"
 
 
-def _tenant_slug_from_header(request: Request) -> str:
-    return request.headers.get("X-Tenant-Slug", "default")
-
-
 # --------------------------------------------------------------------------- lecture publique
 
 
 @router.get("/zones", response_model=list[DeliveryZoneOut])
 @limiter.limit("60/minute")
-async def list_zones(request: Request, establishment_id: int | None = Query(None, ge=1)):
+async def list_zones(
+    request: Request,
+    establishment_id: int | None = Query(None, ge=1),
+):
     """Zones actives (sans contour). Public, tenant via ``X-Tenant-Slug``."""
-    async with get_tenant_session(_tenant_slug_from_header(request)) as session:
+    slug = require_tenant_slug(request)
+    async with get_tenant_session(slug) as session:
         return await service.list_zones(session, establishment_id)
 
 
@@ -56,7 +56,8 @@ async def list_zones(request: Request, establishment_id: int | None = Query(None
 async def get_availability(request: Request):
     """La livraison est-elle proposee, et par quels etablissements ? Public, tenant via
     ``X-Tenant-Slug``. Sert a l'app client avant d'afficher le choix livraison / retrait."""
-    async with get_tenant_session(_tenant_slug_from_header(request)) as session:
+    slug = require_tenant_slug(request)
+    async with get_tenant_session(slug) as session:
         return await service.availability(session)
 
 
