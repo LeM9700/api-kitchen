@@ -343,7 +343,7 @@ def get_arq_pool(request: Request) -> ArqRedis:
 def require_tenant_slug(request: Request) -> str:
     """Résout et valide le tenant depuis l'en-tête ``X-Tenant-Slug``.
 
-    [⚡ PERF] À appeler dans le corps de la route, jamais en ``Depends`` : sinon
+    [🔒 SÉCURITÉ] À appeler dans le corps de la route, jamais en ``Depends`` : sinon
     ``@limiter.limit`` ne compte plus les requêtes rejetées (cf.
     ``test_public_menu_listing_is_rate_limited``). FastAPI résout les
     dépendances avant d'appeler le corps de la route décoré par slowapi — une
