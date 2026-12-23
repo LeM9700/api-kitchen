@@ -121,4 +121,6 @@ jobs:
         with:
           enable-cache: true
       - name: Security audit (pip-audit)
-        run: uvx pip-audit@2.10.1 --requirement <(uv export --no-hashes --frozen)
+        # CVE-2026-137940 (Pillow ImageMath, aucun correctif publié) : Pillow est indirect
+        # (qrcode, weasyprint) et ImageMath n est pas utilisé. À retirer dès qu une version corrigée sort.
+        run: uvx pip-audit@2.10.1 --ignore-vuln CVE-2026-137940 --requirement <(uv export --no-hashes --frozen)
