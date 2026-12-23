@@ -427,16 +427,16 @@ wheels = [
 
 [[package]]
 name = "cloudinary"
-version = "1.45.0"
+version = "1.48.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "six" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e2/5b/d17312bcebe524fc28a4b9032fc158737e991cde49cef7f86d18593c50c9/cloudinary-1.45.0.tar.gz", hash = "sha256:711404bfbdf87965afbefdb747ae78a03188b513846cccb0c1f8a8c612e375ba", size = 192094, upload-time = "2026-07-01T10:10:29.688Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/59/19e5b4d43e6004b99125099a2e87cff73f52073c48ffb6922eb8936eb8e1/cloudinary-1.48.0.tar.gz", hash = "sha256:9277a56585f5c86ac3f1d356137f597cd0d30ebcc8090275081781d00ea47ad9", size = 241269, upload-time = "2026-12-10T13:46:43.788Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c0/6d/5419a09c4ec2b7baf2723fbfc823bfbfea9ceeac177b30e01250ed23da2c/cloudinary-1.45.0-py3-none-any.whl", hash = "sha256:46c333101811841cf446c46054f4d9b507c2fa34c25152d1e922586c3b746196", size = 149030, upload-time = "2026-07-01T10:10:28.561Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/99/35fa597739d16e893512857a696dc34daf0628013cf31cc8470fc17dfc7a/cloudinary-1.48.0-py3-none-any.whl", hash = "sha256:83da14e26d8a2fcf395618c9a4c1c2e7a7808b3321e70d5f06284bc74e91283a", size = 199710, upload-time = "2026-12-10T13:46:42.745Z" },
 ]
 
 [[package]]
@@ -1422,7 +1422,7 @@ requires-dist = [
     { name = "babel", specifier = ">=2.14" },
     { name = "bcrypt", specifier = ">=4.0,<4.1" },
     { name = "bleach", specifier = ">=6.1.0" },
-    { name = "cloudinary", specifier = ">=1.40" },
+    { name = "cloudinary", specifier = ">=1.48.0" },
     { name = "cryptography", specifier = ">=50.0.0" },
     { name = "defusedxml", specifier = ">=0.7" },
     { name = "email-validator", specifier = ">=2.0" },
